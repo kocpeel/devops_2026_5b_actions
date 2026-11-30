@@ -3,7 +3,7 @@ const app = express();
 app.use(express.json());
 
 app.get('/', (req, res) => {
-  res.json({ message: 'DevOps kurs - przykladowe API' };
+  res.json({ message: 'DevOps kurs - przykladowe API' });
 });
 
 // TODO (lekcja 17): endpoint /health uzywany przez Docker HEALTHCHECK i Railway
