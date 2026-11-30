@@ -1,0 +1,21 @@
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+EXPOSE 3000
+CMD ["node", "server.js"]
+
+FROM builder AS production-deps
+RUN npm prune --omit=dev && npm cache clean --force
+
+FROM node:20-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=production-deps /app/node_modules ./node_modules
+COPY --from=builder /app/server.js ./server.js
+USER node
+EXPOSE 3000
+CMD ["node", "server.js"]
+
+# TODO (lekcja 17): dodajcie HEALTHCHECK odpytujacy endpoint /health

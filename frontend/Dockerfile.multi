@@ -1,0 +1,21 @@
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+
+# VITE_API_URL musi byc dostepna w PROCESIE BUDOWANIA (Vite "wypieka" ja do statycznych
+# plikow w dist/ podczas "npm run build"), a nie tylko przy starcie kontenera - stad ARG+ENV
+# tutaj, a nie zwykle "environment:" w docker-compose (ktore dzialaloby dopiero PO zbudowaniu).
+ARG VITE_API_URL=http://localhost:3000
+ENV VITE_API_URL=$VITE_API_URL
+
+RUN npm run build
+EXPOSE 4173
+CMD ["npm", "run", "preview"]
+
+FROM nginx:alpine AS runner
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/dist /usr/share/nginx/html
+EXPOSE 4173
+CMD ["nginx", "-g", "daemon off;"]
